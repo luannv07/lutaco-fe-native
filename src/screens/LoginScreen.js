@@ -1,70 +1,96 @@
-// src/screens/LoginScreen.js
-// Giao diện GỐC giữ nguyên 100%
-// Chỉ thay: label EMAIL → USERNAME / EMAIL, bỏ hardcode demo account
-import React, { useState } from 'react';
+import React, { useState, useRef } from "react";
 import {
-  View, Text, TextInput, TouchableOpacity,
-  ScrollView, Alert, StyleSheet, Platform, StatusBar,
-} from 'react-native';
-import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
-import { useApp } from '../context/AppContext';
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+  StyleSheet,
+  Platform,
+  StatusBar,
+  KeyboardAvoidingView,
+  Keyboard,
+} from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useApp } from "../context/AppContext";
 
-const TOP = Platform.OS === 'ios' ? 54 : (StatusBar.currentHeight || 24) + 10;
+const TOP = Platform.OS === "ios" ? 54 : (StatusBar.currentHeight || 24) + 10;
 
 export default function LoginScreen({ nav }) {
   const { login, register } = useApp();
 
-  const [tab,      setTab]      = useState('login');
-  const [email,    setEmail]    = useState('');
-  const [password, setPassword] = useState('');
+  const [tab, setTab] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-
-  // Register fields
-  const [name,     setName]     = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPass,  setRegPass]  = useState('');
-  const [showReg,  setShowReg]  = useState(false);
-  const [loading,  setLoading]  = useState(false);
+  const [name, setName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPass, setRegPass] = useState("");
+  const [showReg, setShowReg] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [focusedField, setFocusedField] = useState(null);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+  const nameRef = useRef(null);
+  const regEmailRef = useRef(null);
+  const regPassRef = useRef(null);
 
   const handleLogin = async () => {
+    Keyboard.dismiss();
     if (!email.trim() || !password) {
-      Alert.alert('Thông báo', 'Vui lòng nhập đầy đủ thông tin!');
+      Alert.alert("Thông báo", "Vui lòng nhập đầy đủ thông tin!");
       return;
     }
     setLoading(true);
     const result = await login(email.trim(), password);
     setLoading(false);
     if (result.ok) {
-      nav('dashboard');
+      nav("dashboard");
     } else {
-      Alert.alert('Đăng nhập thất bại', result.msg);
+      Alert.alert("Đăng nhập thất bại", result.msg);
     }
   };
 
   const handleRegister = async () => {
+    Keyboard.dismiss();
     if (!name.trim() || !regEmail.trim() || !regPass) {
-      Alert.alert('Thông báo', 'Vui lòng nhập đầy đủ thông tin!');
+      Alert.alert("Thông báo", "Vui lòng nhập đầy đủ thông tin!");
       return;
     }
     if (regPass.length < 6) {
-      Alert.alert('Thông báo', 'Mật khẩu tối thiểu 6 ký tự!');
+      Alert.alert("Thông báo", "Mật khẩu tối thiểu 6 ký tự!");
       return;
     }
     setLoading(true);
     const result = await register(name.trim(), regEmail.trim(), regPass);
     setLoading(false);
     if (result.ok) {
-      Alert.alert('✅ Đăng ký thành công!', 'Vui lòng đăng nhập.', [
-        { text: 'OK', onPress: () => { setTab('login'); setEmail(regEmail.trim()); setPassword(''); } }
+      Alert.alert("✅ Đăng ký thành công!", "Vui lòng đăng nhập.", [
+        {
+          text: "OK",
+          onPress: () => {
+            setTab("login");
+            setEmail(regEmail.trim());
+            setPassword("");
+          },
+        },
       ]);
-      setName(''); setRegEmail(''); setRegPass('');
+      setName("");
+      setRegEmail("");
+      setRegPass("");
     } else {
-      Alert.alert('Đăng ký thất bại', result.msg);
+      Alert.alert("Đăng ký thất bại", result.msg);
     }
   };
 
   return (
-    <View style={s.root}>
+    <KeyboardAvoidingView
+      style={s.root}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      enabled={Platform.OS === "ios"}
+    >
       <ExpoStatusBar style="light" />
 
       <ScrollView
@@ -72,275 +98,420 @@ export default function LoginScreen({ nav }) {
         contentContainerStyle={s.scroll}
         keyboardShouldPersistTaps="handled"
       >
-
-        {/* LOGO ROW */}
-        <View style={s.logoRow}>
+        
+        <View style={s.header}>
           <View style={s.logoIcon}>
-            <Text style={s.logoPlus}>+</Text>
+            <MaterialCommunityIcons
+              name="plus-circle"
+              size={32}
+              color="#ff6a00"
+            />
           </View>
-          <Text style={s.logoText}>
-            TL<Text style={{ color: '#ff6a00' }}>Money</Text>
-          </Text>
+          <Text style={s.logoText}>TLMoney</Text>
+          <Text style={s.logoSub}>Quản lý tài chính thông minh</Text>
         </View>
 
-        {/* HEADLINE */}
-        <Text style={s.headline}>
-          Quản lý{'\n'}chi tiêu{' '}
-          <Text style={{ color: '#ff6a00' }}>thông minh</Text>
-        </Text>
-        <Text style={s.subline}>Kiểm soát tài chính — mọi lúc, mọi nơi</Text>
-
-        {/* STATS CARDS */}
-        <View style={s.statsRow}>
-          <View style={s.statCard}>
-            <Text style={s.statLbl}>THU THÁNG</Text>
-            <Text style={[s.statVal, { color: '#10b981' }]}>+12.4M</Text>
-          </View>
-          <View style={s.statCard}>
-            <Text style={s.statLbl}>CHI THÁNG</Text>
-            <Text style={[s.statVal, { color: '#ff6a00' }]}>-8.1M</Text>
-          </View>
-          <View style={s.statCard}>
-            <Text style={s.statLbl}>TIẾT KIỆM</Text>
-            <Text style={[s.statVal, { color: '#f5f0e8' }]}>4.3M</Text>
-          </View>
-        </View>
-
-        <View style={s.divider} />
-
-        {/* HINT */}
-        <View style={{ backgroundColor:'#1a1a1a', borderRadius:10, padding:10, marginBottom:16, borderWidth:1, borderColor:'#2a2a2a' }}>
-          <Text style={{ color:'#666', fontSize:11 }}>
-            💡 <Text style={{ color:'#ff6a00' }}>Demo:</Text> luannv / luannv
-          </Text>
-        </View>
-
-        {/* TAB SWITCHER */}
-        <View style={s.tabs}>
+        
+        <View style={s.tabContainer}>
           <TouchableOpacity
-            style={[s.tabBtn, tab === 'login' && s.tabActive]}
-            onPress={() => setTab('login')}
-            activeOpacity={0.85}
+            style={[s.tabBtn, tab === "login" && s.tabBtnActive]}
+            onPress={() => setTab("login")}
+            activeOpacity={0.7}
           >
-            <Text style={[s.tabTxt, tab === 'login' && s.tabTxtActive]}>Đăng nhập</Text>
+            <Text style={[s.tabBtnText, tab === "login" && s.tabBtnTextActive]}>
+              Đăng nhập
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[s.tabBtn, tab === 'register' && s.tabActive]}
-            onPress={() => setTab('register')}
-            activeOpacity={0.85}
+            style={[s.tabBtn, tab === "register" && s.tabBtnActive]}
+            onPress={() => setTab("register")}
+            activeOpacity={0.7}
           >
-            <Text style={[s.tabTxt, tab === 'register' && s.tabTxtActive]}>Đăng ký</Text>
+            <Text
+              style={[s.tabBtnText, tab === "register" && s.tabBtnTextActive]}
+            >
+              Đăng ký
+            </Text>
           </TouchableOpacity>
         </View>
 
-        {/* ── LOGIN FORM ── */}
-        {tab === 'login' && (
-          <>
-            <Text style={s.fieldLbl}>USERNAME / EMAIL</Text>
-            <View style={[s.inputWrap, s.inputActive]}>
-              <Text style={s.inputIcon}>✉</Text>
-              <TextInput
-                style={s.input}
-                value={email}
-                onChangeText={setEmail}
-                placeholder="username hoặc email"
-                placeholderTextColor="#555"
-                autoCapitalize="none"
-              />
-            </View>
+        
+        <View style={s.formBox}>
+          
+          {tab === "login" && (
+            <>
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Email hoặc Username</Text>
+                <View
+                  style={[
+                    s.inputField,
+                    focusedField === "email" && s.inputFieldFocused,
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <MaterialCommunityIcons
+                    name="email-outline"
+                    size={18}
+                    color={focusedField === "email" ? "#ff6a00" : "#888"}
+                  />
+                  <TextInput
+                    ref={emailRef}
+                    style={s.textInput}
+                    value={email}
+                    onChangeText={setEmail}
+                    onFocus={() => setFocusedField("email")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Nhập email hoặc username"
+                    placeholderTextColor="#666"
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordRef.current?.focus()}
+                  />
+                </View>
+              </View>
 
-            <Text style={s.fieldLbl}>MẬT KHẨU</Text>
-            <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>🔒</Text>
-              <TextInput
-                style={s.input}
-                value={password}
-                onChangeText={setPassword}
-                placeholder="••••••••"
-                placeholderTextColor="#555"
-                secureTextEntry={!showPass}
-              />
-              <TouchableOpacity onPress={() => setShowPass(!showPass)} activeOpacity={0.7}>
-                <Text style={s.eyeIcon}>{showPass ? '🙈' : '👁'}</Text>
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Mật khẩu</Text>
+                <View
+                  style={[
+                    s.inputField,
+                    focusedField === "password" && s.inputFieldFocused,
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <MaterialCommunityIcons
+                    name="lock-outline"
+                    size={18}
+                    color={focusedField === "password" ? "#ff6a00" : "#888"}
+                  />
+                  <TextInput
+                    ref={passwordRef}
+                    style={s.textInput}
+                    value={password}
+                    onChangeText={setPassword}
+                    onFocus={() => setFocusedField("password")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Nhập mật khẩu"
+                    placeholderTextColor="#666"
+                    secureTextEntry={!showPass}
+                    returnKeyType="send"
+                    onSubmitEditing={handleLogin}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPass(!showPass)}
+                    hitSlop={8}
+                  >
+                    <MaterialCommunityIcons
+                      name={showPass ? "eye-off-outline" : "eye-outline"}
+                      size={18}
+                      color="#888"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                onPress={() =>
+                  Alert.alert("Quên mật khẩu", "Vui lòng liên hệ support.")
+                }
+                activeOpacity={0.6}
+              >
+                <Text style={s.forgotLink}>Quên mật khẩu?</Text>
               </TouchableOpacity>
-            </View>
 
-            <TouchableOpacity style={{ alignSelf:'flex-end', marginBottom:22 }} activeOpacity={0.7}
-              onPress={() => Alert.alert('Quên mật khẩu', 'Vui lòng liên hệ hỗ trợ.')}>
-              <Text style={s.forgotTxt}>Quên mật khẩu?</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[s.mainBtn, loading && { opacity: 0.7 }]}
-              onPress={handleLogin}
-              activeOpacity={0.85}
-              disabled={loading}
-            >
-              <Text style={s.mainBtnTxt}>{loading ? 'Đang đăng nhập...' : 'Đăng nhập →'}</Text>
-            </TouchableOpacity>
-
-            <View style={s.orRow}>
-              <View style={s.orLine} />
-              <Text style={s.orTxt}>HOẶC</Text>
-              <View style={s.orLine} />
-            </View>
-
-            <View style={s.socialRow}>
-              <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}
-                onPress={() => Alert.alert('Facebook', 'Chưa hỗ trợ')}>
-                <Text style={s.socialIcon}>f</Text>
-                <Text style={s.socialTxt}>Facebook</Text>
+              <TouchableOpacity
+                style={[s.submitBtn, loading && { opacity: 0.6 }]}
+                onPress={handleLogin}
+                activeOpacity={0.85}
+                disabled={loading}
+              >
+                <Text style={s.submitBtnText}>
+                  {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+                </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}
-                onPress={() => Alert.alert('Google', 'Chưa hỗ trợ')}>
-                <Text style={[s.socialIcon, { color:'#ea4335' }]}>G</Text>
-                <Text style={s.socialTxt}>Google</Text>
+
+              <View style={s.switchContainer}>
+                <Text style={s.switchText}>Chưa có tài khoản? </Text>
+                <TouchableOpacity
+                  onPress={() => setTab("register")}
+                  activeOpacity={0.6}
+                >
+                  <Text style={s.switchLink}>Tạo tài khoản</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+
+          
+          {tab === "register" && (
+            <>
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Họ và tên</Text>
+                <View
+                  style={[
+                    s.inputField,
+                    focusedField === "name" && s.inputFieldFocused,
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <MaterialCommunityIcons
+                    name="account-outline"
+                    size={18}
+                    color={focusedField === "name" ? "#ff6a00" : "#888"}
+                  />
+                  <TextInput
+                    ref={nameRef}
+                    style={s.textInput}
+                    value={name}
+                    onChangeText={setName}
+                    onFocus={() => setFocusedField("name")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Ví dụ: Nguyễn Văn A"
+                    placeholderTextColor="#666"
+                    returnKeyType="next"
+                    onSubmitEditing={() => regEmailRef.current?.focus()}
+                  />
+                </View>
+              </View>
+
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Email</Text>
+                <View
+                  style={[
+                    s.inputField,
+                    focusedField === "regEmail" && s.inputFieldFocused,
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <MaterialCommunityIcons
+                    name="email-outline"
+                    size={18}
+                    color={focusedField === "regEmail" ? "#ff6a00" : "#888"}
+                  />
+                  <TextInput
+                    ref={regEmailRef}
+                    style={s.textInput}
+                    value={regEmail}
+                    onChangeText={setRegEmail}
+                    onFocus={() => setFocusedField("regEmail")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Nhập email"
+                    placeholderTextColor="#666"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    returnKeyType="next"
+                    onSubmitEditing={() => regPassRef.current?.focus()}
+                  />
+                </View>
+              </View>
+
+              <View style={s.fieldGroup}>
+                <Text style={s.fieldLabel}>Mật khẩu</Text>
+                <View
+                  style={[
+                    s.inputField,
+                    focusedField === "regPass" && s.inputFieldFocused,
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <MaterialCommunityIcons
+                    name="lock-outline"
+                    size={18}
+                    color={focusedField === "regPass" ? "#ff6a00" : "#888"}
+                  />
+                  <TextInput
+                    ref={regPassRef}
+                    style={s.textInput}
+                    value={regPass}
+                    onChangeText={setRegPass}
+                    onFocus={() => setFocusedField("regPass")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Tối thiểu 6 ký tự"
+                    placeholderTextColor="#666"
+                    secureTextEntry={!showReg}
+                    returnKeyType="send"
+                    onSubmitEditing={handleRegister}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowReg(!showReg)}
+                    hitSlop={8}
+                  >
+                    <MaterialCommunityIcons
+                      name={showReg ? "eye-off-outline" : "eye-outline"}
+                      size={18}
+                      color="#888"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={[s.submitBtn, loading && { opacity: 0.6 }]}
+                onPress={handleRegister}
+                activeOpacity={0.85}
+                disabled={loading}
+              >
+                <Text style={s.submitBtnText}>
+                  {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
+                </Text>
               </TouchableOpacity>
-            </View>
 
-            <View style={s.bottomRow}>
-              <Text style={s.bottomTxt}>Chưa có tài khoản? </Text>
-              <TouchableOpacity onPress={() => setTab('register')} activeOpacity={0.7}>
-                <Text style={s.bottomLink}>Đăng ký ngay</Text>
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
+              <View style={s.switchContainer}>
+                <Text style={s.switchText}>Đã có tài khoản? </Text>
+                <TouchableOpacity
+                  onPress={() => setTab("login")}
+                  activeOpacity={0.6}
+                >
+                  <Text style={s.switchLink}>Đăng nhập</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+        </View>
 
-        {/* ── REGISTER FORM ── */}
-        {tab === 'register' && (
-          <>
-            <Text style={s.fieldLbl}>HỌ TÊN</Text>
-            <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>👤</Text>
-              <TextInput
-                style={s.input}
-                value={name}
-                onChangeText={setName}
-                placeholder="Nguyễn Văn A"
-                placeholderTextColor="#555"
-              />
-            </View>
-
-            <Text style={s.fieldLbl}>EMAIL</Text>
-            <View style={s.inputWrap}>
-              <Text style={s.inputIcon}>✉</Text>
-              <TextInput
-                style={s.input}
-                value={regEmail}
-                onChangeText={setRegEmail}
-                placeholder="email@example.com"
-                placeholderTextColor="#555"
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-
-            <Text style={s.fieldLbl}>MẬT KHẨU</Text>
-            <View style={[s.inputWrap, { marginBottom:28 }]}>
-              <Text style={s.inputIcon}>🔒</Text>
-              <TextInput
-                style={s.input}
-                value={regPass}
-                onChangeText={setRegPass}
-                placeholder="Tối thiểu 6 ký tự"
-                placeholderTextColor="#555"
-                secureTextEntry={!showReg}
-              />
-              <TouchableOpacity onPress={() => setShowReg(!showReg)} activeOpacity={0.7}>
-                <Text style={s.eyeIcon}>{showReg ? '🙈' : '👁'}</Text>
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              style={[s.mainBtn, loading && { opacity: 0.7 }]}
-              onPress={handleRegister}
-              activeOpacity={0.85}
-              disabled={loading}
-            >
-              <Text style={s.mainBtnTxt}>{loading ? 'Đang xử lý...' : 'Đăng ký →'}</Text>
-            </TouchableOpacity>
-
-            <View style={s.orRow}>
-              <View style={s.orLine} />
-              <Text style={s.orTxt}>HOẶC</Text>
-              <View style={s.orLine} />
-            </View>
-
-            <View style={s.socialRow}>
-              <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}
-                onPress={() => Alert.alert('Facebook')}>
-                <Text style={s.socialIcon}>f</Text>
-                <Text style={s.socialTxt}>Facebook</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={s.socialBtn} activeOpacity={0.8}
-                onPress={() => Alert.alert('Google')}>
-                <Text style={[s.socialIcon, { color:'#ea4335' }]}>G</Text>
-                <Text style={s.socialTxt}>Google</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={s.bottomRow}>
-              <Text style={s.bottomTxt}>Đã có tài khoản? </Text>
-              <TouchableOpacity onPress={() => setTab('login')} activeOpacity={0.7}>
-                <Text style={s.bottomLink}>Đăng nhập ngay</Text>
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
-
+        <View style={{ height: 20 }} />
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  root:   { flex:1, backgroundColor:'#0d0d0d' },
-  scroll: { paddingHorizontal:24, paddingTop:TOP, paddingBottom:40 },
-
-  logoRow:   { flexDirection:'row', alignItems:'center', gap:10, marginBottom:32 },
-  logoIcon:  { width:44, height:44, borderRadius:13, backgroundColor:'#ff6a00', justifyContent:'center', alignItems:'center' },
-  logoPlus:  { color:'#fff', fontSize:24, fontWeight:'800', lineHeight:28 },
-  logoText:  { fontSize:22, fontWeight:'800', color:'#fff', letterSpacing:-0.5 },
-
-  headline:  { fontSize:36, fontWeight:'800', color:'#fff', lineHeight:44, marginBottom:8 },
-  subline:   { fontSize:14, color:'#666', marginBottom:24, fontWeight:'400' },
-
-  statsRow:  { flexDirection:'row', gap:8, marginBottom:24 },
-  statCard:  { flex:1, backgroundColor:'#1a1a1a', borderRadius:12, padding:12, borderWidth:1, borderColor:'#2a2a2a' },
-  statLbl:   { color:'#555', fontSize:9, fontWeight:'700', letterSpacing:1, marginBottom:4 },
-  statVal:   { fontSize:16, fontWeight:'800' },
-
-  divider:   { height:1, backgroundColor:'#222', marginBottom:24 },
-
-  tabs:         { flexDirection:'row', backgroundColor:'#1a1a1a', borderRadius:12, padding:4, marginBottom:24, gap:4 },
-  tabBtn:       { flex:1, paddingVertical:11, borderRadius:9, alignItems:'center' },
-  tabActive:    { backgroundColor:'#ff6a00' },
-  tabTxt:       { fontSize:14, fontWeight:'600', color:'#555' },
-  tabTxtActive: { color:'#fff' },
-
-  fieldLbl:   { color:'#666', fontSize:11, fontWeight:'700', letterSpacing:1.5, marginBottom:8, marginTop:4 },
-  inputWrap:  { flexDirection:'row', alignItems:'center', backgroundColor:'#1a1a1a', borderRadius:12, borderWidth:1, borderColor:'#2a2a2a', paddingHorizontal:14, paddingVertical:14, marginBottom:16, gap:10 },
-  inputActive:{ borderColor:'#ff6a00' },
-  inputIcon:  { fontSize:16, color:'#555' },
-  input:      { flex:1, fontSize:15, color:'#f5f0e8' },
-  eyeIcon:    { fontSize:16, color:'#555' },
-
-  forgotTxt:  { color:'#ff6a00', fontSize:13, fontWeight:'500' },
-
-  mainBtn:    { backgroundColor:'#ff6a00', borderRadius:14, paddingVertical:18, alignItems:'center', marginBottom:24, shadowColor:'#ff6a00', shadowOffset:{width:0,height:6}, shadowOpacity:0.35, shadowRadius:14, elevation:8 },
-  mainBtnTxt: { color:'#fff', fontSize:16, fontWeight:'800', letterSpacing:0.3 },
-
-  orRow:      { flexDirection:'row', alignItems:'center', gap:12, marginBottom:20 },
-  orLine:     { flex:1, height:1, backgroundColor:'#2a2a2a' },
-  orTxt:      { color:'#444', fontSize:11, fontWeight:'600', letterSpacing:1.5 },
-
-  socialRow:  { flexDirection:'row', gap:12, marginBottom:28 },
-  socialBtn:  { flex:1, flexDirection:'row', alignItems:'center', justifyContent:'center', gap:8, backgroundColor:'#1a1a1a', borderRadius:12, paddingVertical:14, borderWidth:1, borderColor:'#2a2a2a' },
-  socialIcon: { fontSize:16, fontWeight:'800', color:'#4267B2' },
-  socialTxt:  { color:'#f5f0e8', fontSize:14, fontWeight:'500' },
-
-  bottomRow:  { flexDirection:'row', justifyContent:'center', alignItems:'center' },
-  bottomTxt:  { color:'#666', fontSize:13 },
-  bottomLink: { color:'#ff6a00', fontSize:13, fontWeight:'600' },
+  root: {
+    flex: 1,
+    backgroundColor: "#0d0d0d",
+  },
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: TOP,
+    paddingBottom: 40,
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: 40,
+  },
+  logoIcon: {
+    marginBottom: 12,
+  },
+  logoText: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#fff",
+    letterSpacing: -0.5,
+    marginBottom: 4,
+  },
+  logoSub: {
+    fontSize: 13,
+    color: "#888",
+    fontWeight: "400",
+  },
+  tabContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 32,
+    backgroundColor: "#1a1a1a",
+    padding: 4,
+    borderRadius: 10,
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+  tabBtnActive: {
+    backgroundColor: "#ff6a00",
+  },
+  tabBtnText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#666",
+  },
+  tabBtnTextActive: {
+    color: "#fff",
+  },
+  formBox: {
+    backgroundColor: "#1a1a1a",
+    borderRadius: 14,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "#2a2a2a",
+  },
+  fieldGroup: {
+    marginBottom: 20,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#ddd",
+    marginBottom: 8,
+    letterSpacing: 0.3,
+  },
+  inputField: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0d0d0d",
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: "#333",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 10,
+    minHeight: 48,
+  },
+  inputFieldFocused: {
+    borderColor: "#ff6a00",
+    backgroundColor: "#151515",
+  },
+  textInput: {
+    flex: 1,
+    fontSize: 15,
+    color: "#f5f0e8",
+    fontWeight: "500",
+    paddingVertical: 0,
+  },
+  forgotLink: {
+    alignSelf: "flex-end",
+    color: "#ff6a00",
+    fontSize: 13,
+    fontWeight: "500",
+    marginBottom: 20,
+    marginTop: -8,
+  },
+  submitBtn: {
+    backgroundColor: "#ff6a00",
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
+    marginBottom: 24,
+    shadowColor: "#ff6a00",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  submitBtnText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+  switchContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+  },
+  switchText: {
+    color: "#888",
+    fontSize: 13,
+    fontWeight: "400",
+  },
+  switchLink: {
+    color: "#ff6a00",
+    fontSize: 13,
+    fontWeight: "600",
+  },
 });

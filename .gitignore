@@ -1,0 +1,54 @@
+# node-modules
+node_modules/
+
+# runtime info
+.expo/
+dist/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# build artifacts
+build/
+bin/
+
+# native android artifacts
+android/app/build/
+android/.gradle/
+android/app/debug.keystore
+android/app/release.keystore
+android/app/*.bundle
+*.apk
+*.aar
+*.jar
+
+# native ios artifacts
+ios/build/
+ios/Pods/
+ios/DerivedData/
+*.xcworkspace
+*.xcodeproj/xcuserdata
+*.xcodeproj/project.xcworkspace
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+
+# sensitive files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+AGENTS.md
+PLAN.md
