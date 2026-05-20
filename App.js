@@ -10,7 +10,7 @@ import StatisticsScreen from "./src/screens/StatisticsScreen";
 import TransactionsScreen from "./src/screens/TransactionsScreen";
 import BudgetScreen from "./src/screens/BudgetScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
-
+// test
 function GlobalLoadingOverlay({ visible, loadingHint }) {
   const fade = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
